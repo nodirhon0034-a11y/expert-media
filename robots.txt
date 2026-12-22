@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nodirhon0034-a11y.github.io/expert-media/sitemap.xml
