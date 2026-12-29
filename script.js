@@ -159,6 +159,8 @@
       $('time',card).textContent=dateFormat.format(item.dateValue);
       $('.video-platform',card).textContent=item.platform==='youtube'?'YouTube':'MP4';
       for(const a of $$('a[data-video]',card)){
+        const uzId=item.platform==='youtube'&&lang==='uz'?youtubeId(item.urlUz):null;
+        a.setAttribute('href',uzId?`https://www.youtube.com/watch?v=${uzId}`:item.source);
         a.setAttribute('aria-label',`${t('watch')}: ${title.textContent}`);
         if(a.classList.contains('button'))a.textContent=`${t(item.demo===true?'demoWatch':'watch')} ↗`;
       }

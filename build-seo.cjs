@@ -42,10 +42,12 @@ const data=source.map(row=>{
   const {id,title,description,category,date,cover,url,platform}=row;
   const stamp=typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(`${date}T00:00:00Z`):null;
   const yt=platform==='youtube'?youtubeId(url):null;
+  const ytUz=row.urlUz===undefined?null:youtubeId(row.urlUz);
+  if(row.urlUz!==undefined&&(!yt||!ytUz))throw Error(`Некорректная ссылка YouTube для узбекской версии: ${id}`);
   if(typeof id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)||seen.has(id)||typeof title!=='string'||!title.trim()||typeof description!=='string'||!description.trim()||!Object.hasOwn(categories,category)||!stamp||!Number.isFinite(stamp.valueOf())||stamp.toISOString().slice(0,10)!==date||!localFile(cover,'assets/covers/',/\.(jpg|jpeg|png|webp|avif|gif)$/i)||!(yt||(platform==='local'&&localFile(url,'assets/video/',/\.mp4$/i))))throw Error(`Некорректная запись или отсутствует медиафайл: ${id}`);
   seen.add(id);
   const format=new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeZone:'UTC'});
-  return {...row,yt,webImage:localFile(row.webCover,'assets/covers/',/\.webp$/i)?row.webCover:cover,source:yt?`https://www.youtube.com/watch?v=${yt}`:url,page:`watch/${id}.html`,label:categories[category],dateText:format.format(stamp),alt:typeof row.coverAlt==='string'&&row.coverAlt.trim()?row.coverAlt:`Обложка выпуска «${title}»`};
+  return {...row,yt,ytUz,webImage:localFile(row.webCover,'assets/covers/',/\.webp$/i)?row.webCover:cover,source:yt?`https://www.youtube.com/watch?v=${yt}`:url,page:`watch/${id}.html`,label:categories[category],dateText:format.format(stamp),alt:typeof row.coverAlt==='string'&&row.coverAlt.trim()?row.coverAlt:`Обложка выпуска «${title}»`};
 }).sort((a,b)=>b.date.localeCompare(a.date));
 const published=data.filter(row=>row.demo!==true);
 const home=published.length?published:data;
@@ -83,18 +85,19 @@ function page(row){
   const related=[...pool.filter(x=>x.id!==row.id&&x.category===row.category),...pool.filter(x=>x.id!==row.id&&x.category!==row.category)].slice(0,3);
   const player=row.yt?`<iframe class="episode-frame" src="https://www.youtube-nocookie.com/embed/${row.yt}" title="${esc(row.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p><a href="${esc(row.source)}">Открыть на YouTube</a></p>`:`<video class="episode-frame" controls playsinline preload="none" poster="../${esc(row.webImage)}" aria-label="${esc(row.title)}"><source src="../${esc(row.source)}" type="video/mp4"></video><p><a href="../${esc(row.source)}">Открыть видео отдельно</a></p>`;
   const attributes=seo({title:`${row.title} — EXPERT MEDIA`,description:row.description,kind:'article',route:row.page,cover:row.cover,alt:row.alt,prefix:'../',date:row.date});
+  const language=row.ytUz?`<p class="video-meta" hidden><label for="episode-language">Язык видео / Video tili</label> <select id="episode-language" data-ru="${row.yt}" data-uz="${row.ytUz}" data-title-uz="${esc(row.titleUz||row.title)}"><option value="ru" lang="ru">Русский</option><option value="uz" lang="uz">O‘zbekcha</option></select></p><noscript><p><a href="https://www.youtube.com/watch?v=${row.ytUz}" lang="uz">O‘zbekcha videoni YouTube’da ko‘rish</a></p></noscript>`:'';
   return `<!doctype html>
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   ${attributes}
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css">${row.ytUz?'\n  <script defer src="../watch-language.js"></script>':''}
 </head>
 <body>
 <a class="skip" href="#main">К основному содержанию</a>
 <header class="masthead"><div class="shell header-inner"><a class="brand" href="../index.html">EXPERT <strong>MEDIA</strong></a><nav aria-label="Главное меню"><ul><li><a href="../index.html#latest">Все выпуски</a></li><li><a href="../index.html#categories">Категории</a></li></ul></nav></div></header>
 <main class="shell episode" id="main" tabindex="-1"><article aria-labelledby="episode-title">
   <header class="episode-header"><p class="tag">${row.label}${row.demo?' · Демо':''}</p><h1 id="episode-title">${esc(row.title)}</h1>${dateMeta(row)}<p class="lead">${esc(row.description)}</p></header>
-  <section class="episode-media" aria-label="Видео">${player}</section>
+  <section class="episode-media" aria-label="Видео">${language}${player}</section>
   <section class="episode-copy"><h2>О выпуске</h2><p>${esc(typeof row.summary==='string'&&row.summary.trim()?row.summary:row.description)}</p>
 ${captions.length?`  <h2>Текст видео</h2>${captions.map(line=>`<p>${esc(line)}</p>`).join('')}`:''}
   <details><summary>Обложка выпуска</summary><figure>${coverImage(row,'../')}<figcaption>${esc(row.alt)}.</figcaption></figure></details></section>

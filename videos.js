@@ -16,8 +16,9 @@ const EXPERT_VIDEOS = [
     webCover: 'assets/covers/welcome.webp',
     coverAlt: 'Золотой логотип EXPERT MEDIA на тёмном фоне',
     coverAltUz: 'To‘q fonda oltin rangli EXPERT MEDIA logotipi',
-    url: 'assets/video/welcome.mp4',
-    platform: 'local',
+    url: 'https://www.youtube.com/watch?v=_zGNlIv2VRY',
+    urlUz: 'https://www.youtube.com/watch?v=_4g9ubApElI',
+    platform: 'youtube',
     featured: true,
   },
   {
