@@ -91,6 +91,11 @@ footer { border-top: 1px solid var(--line); }
 .footer-inner { color: var(--muted); font-size: .88rem; }
 .footer-inner .brand { margin-right: auto; color: var(--ink); }
 .footer-inner a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .25em; }
+.footer-socials { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.footer-socials ul { gap: .45rem; }
+.footer-socials a { justify-content: center; width: 44px; border: 1px solid var(--line); border-radius: .28rem; color: var(--gold); }
+.footer-socials a:is(:hover,:focus-visible) { border-color: var(--gold); background: var(--graphite); color: var(--lightGold); }
+.footer-socials svg { width: 1.25rem; height: 1.25rem; }
 dialog { width: min(54rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: clamp(.9rem, 2.5vw, 1.5rem); border: 1px solid var(--line); border-radius: .45rem; background: var(--graphite); color: var(--ink); box-shadow: 0 25px 70px #000c; }
 dialog::backdrop { background: #040914df; }
 .dialog-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: .9rem; }
@@ -116,6 +121,7 @@ dialog p a { color: var(--lightGold); }
 @media (max-width: 34rem) {
   .grid, #popular .grid { grid-template-columns: minmax(0,1fr); }
   .footer-inner .brand { width: 100%; }
+  .footer-socials { width: 100%; }
   .hero-cover::after { inset: .45rem; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -53,6 +53,7 @@
     '#contacts-title':'Aloqa va ijtimoiy tarmoqlar',
     '#privacy-title':'Maxfiylik siyosati','#privacy .tag':'Namoyish versiyasi uchun qoralama',
     'footer .footer-inner > span:nth-child(2)':'Namoyish versiyasi','footer a[href="#privacy"]':'Maxfiylik','footer a[href="#top"]':'↑ Yuqoriga',
+    '#footer-socials-label':'Ijtimoiy tarmoqlar',
   };
   function load(key,fallback) { try { return JSON.parse(localStorage.getItem(`expert-media:${key}`)) ?? fallback; } catch { return fallback; } }
   function save(key,value) { try { localStorage.setItem(`expert-media:${key}`,JSON.stringify(value)); } catch { /* current session remains usable */ } }
