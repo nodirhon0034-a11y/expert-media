@@ -36,6 +36,9 @@
       source: platform === 'youtube' ? `https://www.youtube.com/watch?v=${videoLink}` : url });
   }
   const sorted = [...catalog.values()].sort((a,b) => b.date.localeCompare(a.date));
+  const published=sorted.filter(item=>item.demo!==true);
+  const home=published.length?published:sorted;
+  const homeIds=new Set(home.map(item=>item.id));
   const translations = {
     '.skip':'Asosiy mazmunga o‘tish','nav a[href="#featured"]':'Bosh sahifa','nav a[href="#latest"]':'Yangilari',
     'nav a[href="#popular"]':'Ommabop','nav a[href="#categories"]':'Toifalar','nav a[href="#about"]':'Loyiha haqida',
@@ -51,8 +54,8 @@
     '#format-affiliate':'Hamkorlik dasturlari','#format-affiliate-note':'Mahsulot va xizmatlarga mos havolalar. O‘tish yoki xarid uchun haq olsak, buni havola yonida ko‘rsatamiz.',
     '#partners-contact-title':'Reklama joylashuvini muhokama qilish','#partners-brief':'Taklifda kompaniya, mahsulot, kerakli format va muddatni ko‘rsating.',
     '#contacts-title':'Aloqa va ijtimoiy tarmoqlar',
-    '#privacy-title':'Maxfiylik siyosati','#privacy .tag':'Namoyish versiyasi uchun qoralama',
-    'footer .footer-inner > span:nth-child(2)':'Namoyish versiyasi','footer a[href="#privacy"]':'Maxfiylik','footer a[href="#top"]':'↑ Yuqoriga',
+    '#privacy-title':'Maxfiylik siyosati','#privacy .tag':'Sayt ma’lumotlari',
+    'footer .footer-inner > span:nth-child(2)':'Ikki tildagi videojurnal','footer a[href="#privacy"]':'Maxfiylik','footer a[href="#top"]':'↑ Yuqoriga',
     '#footer-socials-label':'Ijtimoiy tarmoqlar',
   };
   function load(key,fallback) { try { return JSON.parse(localStorage.getItem(`expert-media:${key}`)) ?? fallback; } catch { return fallback; } }
@@ -60,7 +63,7 @@
   let lang=load('lang','ru')==='uz'?'uz':'ru';
   let theme=load('theme','dark')==='light'?'light':'dark';
   const preferences=load('favorites',[]);
-  const favorites=new Set(Array.isArray(preferences)?preferences.filter(id=>catalog.has(id)):[]);
+  const favorites=new Set(Array.isArray(preferences)?preferences.filter(id=>homeIds.has(id)):[]);
   const tr=pair=>pair[lang==='uz'?1:0], t=key=>tr(labels[key]);
   const hero=$('.hero'), nav=$('.masthead nav'), player=$('#player'), video=$('video',player), direct=$('#direct-video');
   const mobile=matchMedia('(max-width: 43.75rem)');
@@ -76,9 +79,9 @@
   const originals=new Map();
   const blocks=[];
   const episodeLinks=new Map($$('a[data-episode]').map(a=>[a.getAttribute('href').match(/^watch\/([a-z0-9-]+)\.html$/)?.[1],a.getAttribute('href')]));
-  const feature=sorted.find(item=>item.featured===true) ?? sorted[0];
-  const latest=sorted.filter(item=>item !== feature || item.popular !== true || sorted.length === 1);
-  const popular=sorted.filter(item=>item.popular===true);
+  const feature=home.find(item=>item.featured===true) ?? home[0];
+  const latest=home.filter(item=>item !== feature || item.popular !== true || home.length === 1);
+  const popular=home.filter(item=>item.popular===true);
   const template=$('#video-card-template');
   function mount(item, card, isHero=false) {
     card.dataset.mediaId=item.id;
@@ -121,7 +124,7 @@
   function renderResults(){
     const term=normalize(search.value), category=filter.value, active=Boolean(term||category||favoritesOnly);
     const matches=[];
-    if(active)for(const {id,category:videoCategory} of sorted){
+    if(active)for(const {id,category:videoCategory} of home){
       const block=originals.get(id);
       if((category&&category!==videoCategory)||(favoritesOnly&&!favorites.has(id))||(term&&!normalize(block.title.textContent).includes(term)))continue;
       const copy=block.card.cloneNode(true);copy.removeAttribute('id');matches.push(copy);
@@ -134,12 +137,12 @@
     document.title=tr(['EXPERT MEDIA — видео о технологиях, науке и истории','EXPERT MEDIA — texnologiya, fan va tarix haqida videolar']);
     for(const [el,pair] of texts)el.textContent=tr(pair);
     aboutTail.textContent=tr([aboutRu,' EXPERT MEDIA — ma’rifiy videojurnal. Tomoshabin xulosalarni tekshirishi va mavzuni chuqurroq o‘rganishi uchun qisqa sharh va manbalarni berishni rejalashtiramiz.']);
-    $('#privacy p:last-child').textContent=tr(['Демоверсия не содержит регистрации, форм и аналитики. Тема, язык и избранное хранятся в браузере. При открытии подключённого ролика YouTube загружается сторонний плеер. После публикации хостинг может вести технические журналы.','Namoyish versiyasida ro‘yxatdan o‘tish, shakllar va tahlil yo‘q. Mavzu, til va saralanganlar brauzerda saqlanadi. YouTube videosi ochilganda tashqi pleyer yuklanadi. Sayt e’lon qilingach, hosting texnik jurnallar yuritishi mumkin.']);
+    $('#privacy p:last-child').textContent=tr(['На сайте нет регистрации, форм и аналитики. Тема, язык и избранное хранятся в браузере. При открытии ролика YouTube загружается сторонний плеер. Хостинг может вести технические журналы.','Saytda ro‘yxatdan o‘tish, shakllar va tahlil vositalari yo‘q. Mavzu, til va saralanganlar brauzerda saqlanadi. YouTube videosi ochilganda tashqi pleyer yuklanadi. Hosting texnik jurnallar yuritishi mumkin.']);
     nav.setAttribute('aria-label',tr(['Главное меню','Asosiy menyu']));
     $('.masthead .brand').setAttribute('aria-label',tr(['EXPERT MEDIA — начало страницы','EXPERT MEDIA — sahifa boshi']));
     $('#catalog').setAttribute('aria-label',tr(['Поиск и фильтры','Qidiruv va filtrlar']));
     for(const [id,key] of [['menu-toggle','menu'],['language-label','language'],['search-label','search'],['category-label','category'],['reset-filters','reset'],['results-title','results'],['empty-results','empty'],['share-title','url']])document.getElementById(id).textContent=t(key);
-    search.placeholder=tr(['Например: оптоволокно','Masalan: optik tola']);
+    search.placeholder=tr(['Например: EXPERT MEDIA','Masalan: EXPERT MEDIA']);
     const previous=filter.value;filter.replaceChildren(new Option(t('all'),''),...Object.entries(categories).map(([id,pair])=>new Option(tr(pair),id)));filter.value=previous;
     for(const b of $$('[data-category]'))b.textContent=tr(categories[b.dataset.category]);
     $('#latest-empty').textContent=tr(['Публикаций пока нет.','Hozircha nashrlar yo‘q.']);
@@ -162,7 +165,7 @@
       $('[data-share]',card).textContent=t('share');
     }
     $('button',shareDialog).textContent=t('close');$('button',player).textContent=t('close');
-    video.setAttribute('aria-label',t('silent'));applyTheme();renderResults();
+    applyTheme();renderResults();
     renderAdvertising();
   }
   function reset(){search.value='';filter.value='';favoritesOnly=false;renderResults();}
@@ -250,7 +253,9 @@
     playerTrigger=link;
     const title=$('h1,h3',link.closest('[data-media-id]')).textContent;
     $('#player-title').textContent=title;
-    direct.parentNode.firstChild.textContent=id?(location.protocol==='file:'?`${t('youtubeLocal')} `:''):`${t('silent')} `;
+    const isDemo=catalog.get(link.closest('[data-media-id]').dataset.mediaId)?.demo===true;
+    direct.parentNode.firstChild.textContent=id?(location.protocol==='file:'?`${t('youtubeLocal')} `:''):(isDemo?`${t('silent')} `:'');
+
     direct.textContent=t(id?'youtube':'external');direct.href=id?`https://www.youtube.com/watch?v=${id}`:link.href;
     video.hidden=Boolean(id);
     if(id){

@@ -9,8 +9,11 @@ const read=(r,p)=>fs.readFileSync(path.join(r,p),'utf8');
 test('home links and article pages exist as HTML without JS',()=>{
  const home=read(project,'index.html');
  assert.match(home,/property="og:title"/); assert.match(home,/href="assets\/favicon.svg"/);
- const urls=[...home.matchAll(/href="(watch\/[a-z0-9-]+\.html)"/g)].map(x=>x[1]);
- assert.equal(new Set(urls).size,4);
+ const homeUrls=new Set([...home.matchAll(/href="(watch\/[a-z0-9-]+\.html)"/g)].map(x=>x[1]));
+ assert.deepEqual([...homeUrls],['watch/welcome.html']);
+ assert.doesNotMatch(home,/\bNamoyish\b|демо/iu);
+ assert.match(home,/<p class="section-note" id="popular-empty">Подборка пока пуста\.<\/p>/);
+ const urls=['welcome','ai','tech','history','science'].map(id=>`watch/${id}.html`);
  const titles=new Set();
  for(const url of new Set(urls)){
   const page=read(project,url);
@@ -23,7 +26,7 @@ test('home links and article pages exist as HTML without JS',()=>{
   assert.match(page,/<h2>О выпуске<\/h2>/);
   titles.add(page.match(/<title>([^<]+)<\/title>/)[1]);
  }
- assert.equal(titles.size,4);
+ assert.equal(titles.size,5);
  const {baseUrl}=JSON.parse(read(project,'seo.config.json'));
  if(baseUrl){
   const base=new URL(baseUrl);
@@ -43,7 +46,7 @@ test('deployment base generates absolute canonical, Open Graph and sitemap witho
   assert.match(home,/rel="canonical" href="https:\/\/example\.test\/media\/"/);
   assert.match(page,/property="og:url" content="https:\/\/example\.test\/media\/watch\/ai\.html"/);
   assert.match(page,/property="og:image" content="https:\/\/example\.test\/media\/assets\/covers\/ai\.jpg"/);
-  assert.equal((sitemap.match(/<loc>/g)||[]).length,5);
+  assert.equal((sitemap.match(/<loc>/g)||[]).length,6);
   assert.match(read(dir,'robots.txt'),/Sitemap: https:\/\/example\.test\/media\/sitemap\.xml/);
   fs.writeFileSync(path.join(dir,'seo.config.json'),'{"baseUrl":""}');
   execFileSync(process.execPath,['build-seo.cjs'],{cwd:dir});

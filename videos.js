@@ -5,6 +5,22 @@
    titleUz, descriptionUz, featured, popular и demo — необязательные поля. */
 const EXPERT_VIDEOS = [
   {
+    id: 'welcome',
+    title: 'Знакомьтесь: EXPERT MEDIA — как устроен мир, технологии и ИИ',
+    description: 'Понятные разборы технологий, науки, истории и ИИ без воды. Короткие ролики, полные выпуски и сайт на русском и узбекском языках.',
+    titleUz: 'Tanishing: EXPERT MEDIA — dunyo, texnologiyalar va sun’iy intellekt qanday ishlaydi',
+    descriptionUz: 'Texnologiya, fan, tarix va sun’iy intellekt haqida sodda va lo‘nda sharhlar. Qisqa videolar, to‘liq sonlar hamda o‘zbek va rus tillaridagi sayt.',
+    category: 'tech',
+    date: '2026-12-29',
+    cover: 'assets/covers/welcome.jpg',
+    webCover: 'assets/covers/welcome.webp',
+    coverAlt: 'Золотой логотип EXPERT MEDIA на тёмном фоне',
+    coverAltUz: 'To‘q fonda oltin rangli EXPERT MEDIA logotipi',
+    url: 'assets/video/welcome.mp4',
+    platform: 'local',
+    featured: true,
+  },
+  {
     id: 'ai',
     title: 'Как ИИ распознаёт изображения',
     description: 'На простом примере показываем, как модель собирает форму из линий и цветов.',
@@ -20,7 +36,6 @@ const EXPERT_VIDEOS = [
     url: 'assets/video/ai.mp4',
     platform: 'local',
     demo: true,
-    featured: true,
     popular: true,
   },
   {
